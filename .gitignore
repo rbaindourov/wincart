@@ -10,8 +10,12 @@ composer.phar
 # Storage artifacts & ephemeral runtime state
 /storage/*.sqlite
 /storage/*.sqlite-journal
+/storage/*.sqlite-wal
+/storage/*.sqlite-shm
 /storage/*.lock
+/storage/db_config.json
 /storage/installer_state.json
+/scratch/
 /storage/cache/*
 !/storage/cache/.gitkeep
 /storage/logs/*

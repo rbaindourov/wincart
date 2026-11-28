@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-require dirname(__DIR__) . '/vendor/autoload.php';
+require dirname(__DIR__) . '/src/autoload.php';
 
 use WinCart\Installer\Cli\CliOptionParser;
 use WinCart\Installer\Cli\InstallCommand;

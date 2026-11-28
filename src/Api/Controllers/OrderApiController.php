@@ -12,7 +12,7 @@ use WinCart\Checkout\OrderStateMachine;
 use WinCart\Checkout\PdoOrderRepository;
 use WinCart\Common\OrderStatus;
 use WinCart\Http\ProblemDetails;
-use WinCart\Tests\E2E\Support\HttpResponse;
+use WinCart\Http\HttpResponse;
 
 final class OrderApiController
 {

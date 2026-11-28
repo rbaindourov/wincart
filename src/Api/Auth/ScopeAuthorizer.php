@@ -6,7 +6,7 @@ namespace WinCart\Api\Auth;
 
 use PDO;
 use WinCart\Http\ProblemDetails;
-use WinCart\Tests\E2E\Support\HttpResponse;
+use WinCart\Http\HttpResponse;
 
 final class ScopeAuthorizer
 {

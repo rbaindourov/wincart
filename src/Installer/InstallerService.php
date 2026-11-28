@@ -179,7 +179,7 @@ final class InstallerService
             // Non-fatal if settings table fails
         }
 
-        // 8. Write lockfile
+        // 8. Write lockfile & runtime db_config.json (only when installing to default storage/ lock path)
         try {
             $lockDir = dirname($lockPath);
             if (!is_dir($lockDir)) {
@@ -198,6 +198,12 @@ final class InstallerService
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
             file_put_contents($lockPath, $lockData);
+
+            if ($lockPath === $this->baseDir . '/storage/installed.lock') {
+                $dbConfPath = $lockDir . '/db_config.json';
+                file_put_contents($dbConfPath, json_encode($dbConfig, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+                @chmod($dbConfPath, 0600);
+            }
         } catch (Throwable $e) {
             return InstallResult::failure(['Failed to write installation lockfile: ' . $e->getMessage()], 1);
         }

@@ -1,6 +1,12 @@
 <h2>Step 2: Database Configuration &amp; Migrations</h2>
 <p class="subtitle">Select your database driver and initialize catalog, customer, and order tables.</p>
 
+<?php if (!empty($state['db_error'])) : ?>
+<div class="alert alert-danger" style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:0.75rem 1rem;border-radius:6px;margin-bottom:1rem;">
+    <strong>Database Connection Error:</strong> <?= htmlspecialchars((string)$state['db_error'], ENT_QUOTES, 'UTF-8') ?>
+</div>
+<?php endif; ?>
+
 <form method="POST" action="/install/database">
     <div class="form-group">
         <label for="db_driver">Database Engine</label>

@@ -12,7 +12,7 @@ use WinCart\Common\Money;
 use WinCart\Common\ProductType;
 use WinCart\Common\StockStatus;
 use WinCart\Http\ProblemDetails;
-use WinCart\Tests\E2E\Support\HttpResponse;
+use WinCart\Http\HttpResponse;
 
 final class ProductApiController
 {

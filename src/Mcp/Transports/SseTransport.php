@@ -6,7 +6,7 @@ namespace WinCart\Mcp\Transports;
 
 use WinCart\Http\ProblemDetails;
 use WinCart\Mcp\McpServer;
-use WinCart\Tests\E2E\Support\HttpResponse;
+use WinCart\Http\HttpResponse;
 
 final class SseTransport
 {

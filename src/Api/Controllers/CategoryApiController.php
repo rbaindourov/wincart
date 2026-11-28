@@ -9,7 +9,7 @@ use WinCart\Catalog\Models\Category;
 use WinCart\Catalog\Repositories\CategoryRepositoryInterface;
 use WinCart\Catalog\Repositories\PdoCategoryRepository;
 use WinCart\Http\ProblemDetails;
-use WinCart\Tests\E2E\Support\HttpResponse;
+use WinCart\Http\HttpResponse;
 
 final class CategoryApiController
 {

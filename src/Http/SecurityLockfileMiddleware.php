@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace WinCart\Http;
 
-use WinCart\Tests\E2E\Support\HttpResponse;
-
 final class SecurityLockfileMiddleware
 {
     public function __construct(private string $lockfilePath = '')

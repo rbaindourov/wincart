@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace WinCart\Http;
 
-use WinCart\Tests\E2E\Support\HttpResponse;
-
 /**
  * RFC 7807 Problem Details response formatter.
  */

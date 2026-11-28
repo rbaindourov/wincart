@@ -37,7 +37,6 @@ use WinCart\Database\TestFixtureSeeder;
 use WinCart\Payment\MockPaymentGateway;
 use WinCart\Payment\PaymentGatewayRegistry;
 use WinCart\Payment\PaymentRequest;
-use WinCart\Tests\E2E\Support\HttpResponse;
 
 final class Kernel
 {
@@ -1002,23 +1001,32 @@ final class Kernel
     public function getPdo(): PDO
     {
         if ($this->pdo === null) {
-            $dbPath = $this->env['DB_DATABASE'] ?? dirname(__DIR__, 2) . '/storage/database.sqlite';
-            $dir = dirname($dbPath);
-            if (!is_dir($dir)) {
-                mkdir($dir, 0775, true);
+            if (!empty($this->env['DB_DATABASE']) || !empty($this->env['DB_CONNECTION'])) {
+                $driver = strtolower((string)($this->env['DB_CONNECTION'] ?? 'sqlite'));
+                $this->pdo = \WinCart\Database\ConnectionFactory::create([
+                    'driver' => $driver,
+                    'database' => $this->env['DB_DATABASE'] ?? dirname(__DIR__, 2) . '/storage/database.sqlite',
+                    'host' => $this->env['DB_HOST'] ?? '127.0.0.1',
+                    'port' => (int)($this->env['DB_PORT'] ?? 3306),
+                    'username' => $this->env['DB_USERNAME'] ?? 'root',
+                    'password' => $this->env['DB_PASSWORD'] ?? '',
+                ]);
+            } else {
+                $this->pdo = \WinCart\Database\ConnectionFactory::createFromEnv();
             }
 
-            $this->pdo = new PDO('sqlite:' . $dbPath, null, null, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            ]);
-            $this->pdo->exec('PRAGMA foreign_keys = ON;');
-            $this->pdo->exec('PRAGMA busy_timeout = 5000;');
-
-            // In testing mode, ensure migrations and fixtures are seeded
-            $hasMigrations = (int)$this->pdo->query(
-                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='migrations'"
-            )->fetchColumn();
+            // In ephemeral test sandboxes where migrations have not yet run, auto-migrate and seed fixtures
+            $driverName = (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+            if ($driverName === 'sqlite') {
+                $hasMigrations = (int)$this->pdo->query(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='migrations'"
+                )->fetchColumn();
+            } else {
+                $hasMigrations = (int)$this->pdo->query(
+                    "SELECT COUNT(*) FROM information_schema.tables"
+                    . " WHERE table_schema = DATABASE() AND table_name = 'migrations'"
+                )->fetchColumn();
+            }
 
             if ($hasMigrations === 0) {
                 $runner = new MigrationRunner($this->pdo, dirname(__DIR__, 2) . '/database/migrations');

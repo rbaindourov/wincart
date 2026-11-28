@@ -8,7 +8,7 @@ use Throwable;
 use WinCart\Database\ConnectionFactory;
 use WinCart\Database\MigrationRunner;
 use WinCart\Database\DemoDataSeeder;
-use WinCart\Tests\E2E\Support\HttpResponse;
+use WinCart\Http\HttpResponse;
 
 final class WebInstallerController
 {
@@ -200,7 +200,10 @@ final class WebInstallerController
         $dbConfig = ['driver' => $driver];
 
         if ($driver === 'sqlite') {
-            $dbPath = (string)($payload['db_path'] ?? ($this->baseDir . '/storage/database.sqlite'));
+            $rawPath = (string)($payload['db_path'] ?? 'storage/database.sqlite');
+            $dbPath = str_starts_with($rawPath, '/') || $rawPath === ':memory:'
+                ? $rawPath
+                : ($this->baseDir . '/' . ltrim($rawPath, '/'));
             $dbDir = dirname($dbPath);
             if (!is_dir($dbDir)) {
                 mkdir($dbDir, 0775, true);
@@ -214,6 +217,11 @@ final class WebInstallerController
             $dbConfig['username'] = $payload['db_user'] ?? 'root';
             $dbConfig['password'] = $payload['db_pass'] ?? '';
             $dbConfig['charset'] = 'utf8mb4';
+            $state['db_host'] = $dbConfig['host'];
+            $state['db_port'] = $dbConfig['port'];
+            $state['db_name'] = $dbConfig['database'];
+            $state['db_user'] = $dbConfig['username'];
+            $state['db_pass'] = $dbConfig['password'];
         }
         $state['db_driver'] = $driver;
         $state['db_config'] = $dbConfig;
@@ -224,13 +232,16 @@ final class WebInstallerController
             $runner = new MigrationRunner($pdo, $migrationsPath);
             $runner->migrateUp();
         } catch (Throwable $e) {
-            // If connection/migration fails
+            $state['db_error'] = $e->getMessage();
+            return $this->renderStep2($state);
         }
 
+        unset($state['db_error']);
         $this->saveState($state);
 
-        return new HttpResponse(200, 'Database configured successfully', [
-            'Content-Type' => ['text/plain; charset=UTF-8'],
+        return new HttpResponse(302, '', [
+            'Location' => ['/install?step=3'],
+            'Content-Type' => ['text/html; charset=UTF-8'],
         ]);
     }
 
@@ -338,6 +349,11 @@ final class WebInstallerController
         $config = [
             'db_driver' => $state['db_driver'] ?? 'sqlite',
             'db_path' => $state['db_path'] ?? ($this->baseDir . '/storage/database.sqlite'),
+            'db_host' => $state['db_host'] ?? '127.0.0.1',
+            'db_port' => $state['db_port'] ?? 3306,
+            'db_name' => $state['db_name'] ?? 'wincart',
+            'db_user' => $state['db_user'] ?? 'root',
+            'db_pass' => $state['db_pass'] ?? '',
             'admin_user' => $state['admin_user'] ?? 'admin',
             'admin_email' => $state['admin_email'] ?? 'admin@wincart.local',
             'admin_pass' => $state['admin_pass'] ?? 'Secret123!',

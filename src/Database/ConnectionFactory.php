@@ -39,10 +39,21 @@ final class ConnectionFactory
     }
 
     /**
-     * Create connection using environment variables (with fallback to default SQLite).
+     * Create connection using environment variables, falling back to storage/db_config.json or default SQLite.
      */
     public static function createFromEnv(): PDO
     {
+        $hasExplicitEnv = getenv('DB_CONNECTION') !== false || getenv('DB_DATABASE') !== false;
+        if (!$hasExplicitEnv) {
+            $savedPath = dirname(__DIR__, 2) . '/storage/db_config.json';
+            if (is_file($savedPath)) {
+                $decoded = json_decode((string)file_get_contents($savedPath), true);
+                if (is_array($decoded) && !empty($decoded['driver'])) {
+                    return self::create($decoded);
+                }
+            }
+        }
+
         $driver = (string)(getenv('DB_CONNECTION') ?: 'sqlite');
         $database = (string)(getenv('DB_DATABASE') ?: dirname(__DIR__, 2) . '/storage/database.sqlite');
 
